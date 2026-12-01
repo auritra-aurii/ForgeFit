@@ -161,8 +161,74 @@ inclmach:[[30,45,'Seat height: handles level with upper chest'],[40,28,'Handles:
 curlmach:[[24,52,'Seat height: elbows in line with machine pivot'],[52,31,'Arm pad: upper arms flat on pad, chest against pad'],[66,50,'Weight pin: start light. Handle start position slightly bent']],
 legcurl:[[16,40,'Back pad: slide so knees line up with the pivot'],[70,53,'Ankle roller: just above heels'],[30,56,'Thigh pad: snug on thighs, no pinching']],
 hack:[[56,26,'Shoulder pads: snug on shoulders, back flat on pad'],[56,58,'Foot platform: shoulder-width, mid-height to protect knees'],[82,46,'Safety handles: twist to release, relock after the set']]});
-EX.forEach(e=>{e.mediaUrl='./assets/demos/'+e[0]+'.gif'});
-function sheetOpen(id){const e=EX.find(x=>x[0]==id),q=G[id]||['','','',''],p=POST[id]||['','','',''],a=ADJ[eqk(e)],s=$('#sheet');s.hidden=false;
+// ---- v11: biomechanical swap system ----
+const PL={hip_hinge_posterior:'Hinge',squat_compound:'Squat',quad_isolation:'Quad Isolation',incline_press:'Incline Press',flat_press:'Flat Press',chest_fly:'Chest Fly',vertical_pull:'Vertical Pull',horizontal_row:'Row',overhead_press:'Overhead Press',lateral_raise:'Lateral Raise',bicep_curl:'Elbow Flexion',tricep_extension:'Elbow Extension',core_stability:'Core',calf_raise:'Calf Raise',back_extension:'Back Extension',cardio_incline:'Cardio'};
+const POSTG={push:['Neutral spine, chest up','Blades pinched, shoulders down','Stable and planted','Just outside shoulders, wrists straight'],pull:['Neutral spine, tall chest','Shoulders down, no shrug','Planted and stable','Just wider than shoulders, wrists straight'],legs:['Neutral spine, chest up','Down and back','Shoulder-width, weight mid-foot','Firm, even grip'],core:['Neutral spine','Relaxed','Stable','—'],cardio:['Tall','Relaxed','Smooth stride','No rail grip']};
+// id: [primaryMuscle, movementPattern, alternatives]
+const META={
+dbbench:['chest','flat_press',['smithflat','cablepress','bbbench']],bbbench:['chest','flat_press',['dbbench','smithflat','cablepress']],pushup:['chest','flat_press',['dbbench','cablepress']],smithflat:['chest','flat_press',['dbbench','bbbench','cablepress']],cablepress:['chest','flat_press',['dbbench','smithflat']],
+inclpress:['chest','incline_press',['smithinc','incdb','lowhigh']],incdb:['chest','incline_press',['inclpress','smithinc','lowhigh']],smithinc:['chest','incline_press',['incdb','inclpress','lowhigh']],
+pecdeck:['chest','chest_fly',['cablefly','lowhigh','dbfly']],cablefly:['chest','chest_fly',['pecdeck','lowhigh','dbfly']],lowhigh:['chest','chest_fly',['cablefly','pecdeck','dbfly']],dbfly:['chest','chest_fly',['pecdeck','cablefly','lowhigh']],
+dbpress:['shoulders','overhead_press',['smithohp']],smithohp:['shoulders','overhead_press',['dbpress']],latraise:['shoulders','lateral_raise',['cablelat']],cablelat:['shoulders','lateral_raise',['latraise']],
+latpd:['back','vertical_pull',['ngpd','sapd']],ngpd:['back','vertical_pull',['latpd','sapd']],sapd:['back','vertical_pull',['latpd','ngpd']],pullup:['back','vertical_pull',['latpd','ngpd']],
+cablerow:['back','horizontal_row',['csrow','dbrow','bbrow']],dbrow:['back','horizontal_row',['csrow','cablerow','bbrow']],bbrow:['back','horizontal_row',['csrow','dbrow','cablerow']],csrow:['back','horizontal_row',['dbrow','cablerow','bbrow']],facepull:['back','horizontal_row',['cablerow','csrow']],superman:['back','back_extension',[]],
+dbcurl:['biceps','bicep_curl',['cablecurl','incdbcurl','hammer','mcurl']],mcurl:['biceps','bicep_curl',['cablecurl','incdbcurl','hammer']],hammer:['biceps','bicep_curl',['cablecurl','incdbcurl','dbcurl']],cablecurl:['biceps','bicep_curl',['mcurl','incdbcurl','hammer']],incdbcurl:['biceps','bicep_curl',['cablecurl','hammer','mcurl']],
+pushdown:['triceps','tricep_extension',['ropepd','ohtri']],ropepd:['triceps','tricep_extension',['pushdown','ohtri']],ohtri:['triceps','tricep_extension',['pushdown','ropepd']],
+legpress:['quads','squat_compound',['hack','smithsq','goblet','frontsq']],hack:['quads','squat_compound',['legpress','smithsq','goblet','frontsq']],smithsq:['quads','squat_compound',['legpress','hack','goblet','bulg']],bbsquat:['quads','squat_compound',['frontsq','smithsq','hack','legpress']],frontsq:['quads','squat_compound',['bbsquat','smithsq','hack','goblet']],goblet:['quads','squat_compound',['legpress','smithsq','bulg','frontsq']],bwsquat:['quads','squat_compound',['goblet','bulg','lunge']],lunge:['quads','squat_compound',['bulg','goblet','bwsquat']],bulg:['quads','squat_compound',['lunge','goblet','smithsq']],
+dbrdl:['hamstrings','hip_hinge_posterior',['sldl','legcurl','pullthru','goodm','hipthrust','glutebr']],sldl:['hamstrings','hip_hinge_posterior',['dbrdl','legcurl','pullthru','goodm','hipthrust']],legcurl:['hamstrings','hip_hinge_posterior',['dbrdl','sldl','pullthru']],pullthru:['hamstrings','hip_hinge_posterior',['dbrdl','sldl','legcurl','hipthrust']],goodm:['hamstrings','hip_hinge_posterior',['dbrdl','sldl','legcurl']],hipthrust:['glutes','hip_hinge_posterior',['glutebr','dbrdl','pullthru']],glutebr:['glutes','hip_hinge_posterior',['hipthrust','dbrdl']],
+calf:['calves','calf_raise',[]],plank:['core','core_stability',['deadbug']],deadbug:['core','core_stability',['plank']],tread:['cardio','cardio_incline',[]]};
+function v11init(){
+EX.push(
+['sldl','Stiff-Leg Deadlift','legs','Hamstrings, glutes, lower back','barbell','legs','Bar at thighs, legs nearly straight, soft knees.|Push hips back, bar slides down thighs to mid-shin.|Drive hips forward to stand tall.','Rounding the back, bending knees into a squat, jerking the bar. Go light after a layoff.'],
+['pullthru','Cable Pull-Through','legs','Glutes, hamstrings','cable','legs','Low pulley with rope between legs, face away, soft knees.|Hinge hips back, rope travels behind you.|Squeeze glutes, stand tall.','Squatting it, rounding the back, pulling with arms.'],
+['goodm','Good Morning','legs','Hamstrings, glutes, lower back','barbell','legs','Light bar on upper back, feet shoulder-width, soft knees.|Hinge hips back until torso is near parallel.|Drive hips forward to stand.','Rounded back, heavy load, locked knees. Start with the empty bar.'],
+['hipthrust','Hip Thrust','legs','Glutes, hamstrings','barbell+bench','legs','Upper back on bench, bar over hips (use a pad).|Drive hips up until body is a straight line.|Lower slowly, chin tucked.','Overarching the lower back, feet too far or too close. Squeeze glutes, not back.'],
+['glutebr','Glute Bridge','legs','Glutes, hamstrings','bw','legs','Lie on back, knees bent, feet flat.|Drive hips up, squeeze glutes at top.|Lower slowly.','Arching the lower back, pushing through toes.'],
+['frontsq','Front Squat','legs','Quads, glutes, core','barbell','legs','Bar on front delts, elbows high, feet shoulder-width.|Sit straight down, knees track toes.|Drive up keeping elbows high.','Elbows dropping, heels lifting, rounded upper back. Use safety pins.'],
+['bulg','Bulgarian Split Squat','legs','Quads, glutes','bw','legs','Rear foot on bench, front foot a long step ahead.|Lower back knee toward floor, torso upright.|Drive through front heel.','Front knee caving, stance too short, leaning forward.'],
+['smithinc','Smith Machine Incline Press','push','Upper chest, front delts, triceps','smith+bench','chest','Set bench to 30–45° under the bar.|Unhook, lower to upper chest.|Press up without hard elbow lockout.','Bench too steep, bouncing, flared elbows. Set safety catches.'],
+['smithflat','Smith Machine Flat Press','push','Chest, front delts, triceps','smith+bench','chest','Flat bench so bar lines up with mid-chest.|Unhook, lower to mid-chest.|Press up, shoulder blades pinned.','Bench too far forward or back, bouncing, no catches set.'],
+['cablepress','Cable Chest Press','push','Chest, front delts, triceps','cable','chest','Handles at chest height, staggered stance, slight lean.|Press handles forward until arms are straight.|Return slowly to a chest stretch.','Shoulders rolling forward, leaning too much, rushing the return.'],
+['lowhigh','Low-to-High Cable Fly','push','Upper chest, front delts','cable','chest','Pulleys at the bottom, slight forward lean.|Sweep handles up and together to eye level.|Lower slowly to a chest stretch.','Shrugging, using momentum, bending elbows into a press.'],
+['smithohp','Smith Machine Overhead Press','push','Shoulders, triceps','smith','shoulders','Sit with bar over face line, bench upright.|Unhook, lower to chin level.|Press overhead without arching.','Arching back, bar too far forward, no catches set.'],
+['ropepd','Rope Pushdown','push','Triceps','cable','arms','High pulley, rope attachment, elbows pinned.|Push down and split the rope at the bottom.|Return slowly to 90°.','Elbows drifting forward, leaning over the rope.'],
+['ngpd','Neutral-Grip Lat Pulldown','pull','Lats, biceps','latpd','back','Thigh pad snug, grab neutral handles.|Pull handles to upper chest, elbows down.|Control the bar up.','Leaning back far, yanking, shrugging.'],
+['sapd','Single-Arm Cable Pulldown','pull','Lats, biceps','cable','back','High pulley with single handle, kneel or sit.|Pull elbow down toward hip.|Return slowly to full stretch.','Twisting the torso, shrugging, rushing the return.'],
+['csrow','Chest-Supported Dumbbell Row','pull','Mid back, lats, rear delts','dumbbells+bench','back','Bench at ~30°, chest on pad, bells hanging.|Row bells to hips, squeeze blades.|Lower slowly.','Lifting the chest off the pad, shrugging, jerking.'],
+['cablecurl','Cable Bicep Curl','pull','Biceps','cable','arms','Low pulley, bar or handle, elbows at sides.|Curl up without swinging.|Lower slowly.','Swinging, elbows drifting forward.'],
+['incdbcurl','Incline Dumbbell Curl','pull','Biceps (long head)','dumbbells+bench','arms','Bench at 45°, arms hanging behind torso.|Curl bells up, elbows still.|Lower to a full stretch.','Swinging, lifting shoulders, dropping fast.']);
+Object.assign(G,{
+sldl:['Bar at hip height on rack, or on floor. Light plates.','Inhale and brace down, exhale standing.','Hamstrings, glutes','Lower back'],
+pullthru:['Rope on lowest pulley notch. Light pin.','Inhale hinging, exhale thrusting.','Glutes, hamstrings','Lower back'],
+goodm:['Rack at upper-chest height, empty bar first. Safety pins just below hinge depth.','Inhale down, exhale up.','Hamstrings, glutes','Lower back'],
+hipthrust:['Bench against a wall. Pad on the bar, bar over hip crease.','Exhale lifting, inhale lowering.','Glutes','Hamstrings'],
+glutebr:['Mat on floor.','Exhale lifting, inhale lowering.','Glutes','Hamstrings'],
+frontsq:['Rack at front-delt height, safety pins set.','Inhale and brace, exhale driving up.','Quads, glutes','Core'],
+bulg:['Bench behind you, knee height.','Inhale down, exhale up.','Quads, glutes','Hamstrings, core'],
+smithinc:['Bench at 30–45°, bar lines up with upper chest. Set safety catches.','Inhale down, exhale pressing.','Upper chest','Front delts, triceps'],
+smithflat:['Flat bench, bar lines up with mid-chest. Set safety catches.','Inhale down, exhale pressing.','Chest','Front delts, triceps'],
+cablepress:['Pulleys at chest height. Light pin.','Exhale pressing, inhale returning.','Chest','Front delts, triceps'],
+lowhigh:['Pulleys at the lowest notch. Light pin.','Exhale lifting, inhale lowering.','Upper chest','Front delts'],
+smithohp:['Bench upright, bar at chin height. Set safety catches.','Exhale pressing, inhale lowering.','Front & side delts','Triceps'],
+ropepd:['Pulley at top notch, rope attachment. Light pin.','Exhale pushing, inhale returning.','Triceps','Forearms'],
+ngpd:['Thigh pad snug, neutral-grip bar. Light pin.','Exhale pulling, inhale returning.','Lats','Biceps, rear delts'],
+sapd:['Pulley at top notch, single handle. Light pin.','Exhale pulling, inhale returning.','Lats','Biceps'],
+csrow:['Incline bench at ~30°. Light bells.','Exhale rowing, inhale lowering.','Mid back, lats','Biceps, rear delts'],
+cablecurl:['Pulley at bottom notch, bar attachment. Light pin.','Exhale curling, inhale lowering.','Biceps','Forearms'],
+incdbcurl:['Bench at 45°. Light bells.','Exhale curling, inhale lowering.','Biceps','Forearms']});
+Object.assign(MED,{sldl:'Stiff-Legged_Barbell_Deadlift',pullthru:'Pull_Through',goodm:'Good_Morning',hipthrust:'Barbell_Hip_Thrust',glutebr:'Barbell_Glute_Bridge',frontsq:'Front_Barbell_Squat',bulg:'Split_Squat_with_Dumbbells',smithinc:'Smith_Machine_Incline_Bench_Press',smithflat:'Smith_Machine_Bench_Press',cablepress:'Cable_Chest_Press',lowhigh:'Low_Cable_Crossover',ngpd:'Close-Grip_Front_Lat_Pulldown',sapd:'One_Arm_Lat_Pulldown',csrow:'Dumbbell_Incline_Row',smithohp:'Smith_Machine_Overhead_Shoulder_Press',cablecurl:'Standing_Biceps_Cable_Curl',incdbcurl:'Alternate_Incline_Dumbbell_Curl',ropepd:'Triceps_Pushdown_-_Rope_Attachment'});
+COMP.push('sldl','goodm','hipthrust','frontsq','smithinc','smithflat','smithohp');PLATE.push('sldl','goodm','hipthrust','frontsq','smithinc','smithflat','smithohp');BARS.push('sldl','goodm','hipthrust','frontsq','smithinc','smithflat','smithohp');
+EX.forEach(e=>{const m=META[e[0]];if(m){e.primaryMuscle=m[0];e.movementPattern=m[1];e.alternatives=m[2]}e.mediaUrl=e.mediaUrl||'./assets/demos/'+e[0]+'.gif'})}
+function swapCands(old,di,key){const o=EX.find(x=>x[0]==old),leg=['legs','lower'].includes(S.plan[di].t),cur=exs(di,key);
+ const ok=EX.filter(x=>x[0]!=old&&x[0]!='tread'&&x.movementPattern&&x.movementPattern!='cardio_incline'&&have(x[4])&&(!isBW(x)||leg)&&!cur.includes(x[0]));
+ const sp=x=>x.movementPattern==o.movementPattern,sm=x=>x.primaryMuscle==o.primaryMuscle,ex=x=>o.alternatives.includes(x[0]);
+ const same=ok.filter(x=>sp(x)||(ex(x)&&sm(x)));
+ const L=same.map(x=>({e:x,t:sp(x)&&sm(x)?'Exact Match':'Same Pattern'}));
+ if(L.length<2)ok.filter(x=>sm(x)&&!same.includes(x)).forEach(x=>L.push({e:x,t:'Muscle Match'}));
+ const rk={'Exact Match':0,'Same Pattern':1,'Muscle Match':2};
+ return L.sort((a,b)=>(ex(b.e)-ex(a.e))||rk[a.t]-rk[b.t])}
+
+function sheetOpen(id){const e=EX.find(x=>x[0]==id),q=G[id]||['','','',''],p=POST[id]||POSTG[e[2]]||['','','',''],a=ADJ[eqk(e)],s=$('#sheet');s.hidden=false;
  s.innerHTML=`<div class=box><h2>${e[1]}</h2><span class=tagm>${e[3]}</span>${stage(e)}<h3>Machine Setup</h3><p>${q[0]}</p>${a?`<ul>${a.map(c=>`<li>${c[2]}</li>`).join('')}</ul>`:''}<h3>Execution & Breathing</h3><p><b>Posture:</b> Spine: ${p[0]}. Shoulders: ${p[1]}. Feet: ${p[2]}. Grip: ${p[3]}.</p><ol>${e[6].split('|').map(x=>`<li>${x}</li>`).join('')}</ol><p><b>Breathing:</b> ${BR[e[2]]} ${q[1]}</p><h3>Mistakes to Avoid</h3><p>${e[7]}</p><p><b>Joints:</b> ${JNT[e[2]]}</p><p>${EGO}</p><button data-a=cs2>Close</button></div>`}
 const CE=['Treadmill','Elliptical','Stationary Bike'],CI=['Light','Moderate','Hard'];
 const cardioLoad=()=>(S.cardio||[]).filter(c=>c.date==td()&&!c.k).reduce((a,c)=>a+c.min*({Light:.7,Moderate:1,Hard:1.5}[c.int]||1),0);
@@ -287,7 +353,7 @@ setInterval(()=>{const l=Math.ceil((tEnd-Date.now())/1e3),e=$('#rl');if(e){if(l>
 document.addEventListener('click',e=>{if(e.target.matches&&e.target.matches('input.nk')){kpOpen(e.target);return}document.querySelectorAll('.menu.open').forEach(m=>{if(!m.parentNode.contains(e.target))m.classList.remove('open')});const cx=e.target.closest('[data-ex]'),el=e.target.closest('[data-t],[data-a]');if(!el){if(cx)sheetOpen(cx.dataset.ex);return}const d=el.dataset;
  if(d.t){tab=d.t;return render()}
  const A={menu(){el.nextElementSibling.classList.toggle('open')},
-swap(){const e=EX.find(x=>x[0]==d.id),di=+d.k.split(':')[1],leg=['legs','lower'].includes(S.plan[di].t),cur=exs(di,d.k),L=EX.filter(x=>x[2]==e[2]&&x[0]!=e[0]&&x[0]!='tread'&&have(x[4])&&(!isBW(x)||leg)&&!cur.includes(x[0])),s=$('#sheet');s.hidden=false;s.innerHTML=`<div class=box><h2>Swap ${e[1]}</h2><p class=m>Today only. Your saved routine is not changed.</p>${L.map(x=>`<button class="ghost sb" data-a=doswap data-k="${d.k}" data-id=${d.id} data-to=${x[0]}>${x[1]} <span class=m>· ${x[3]}</span></button>`).join('')||'<p class=m>No other available exercise for this slot.</p>'}<button data-a=cs2>Cancel</button></div>`},
+swap(){const e=EX.find(x=>x[0]==d.id),di=+d.k.split(':')[1],L=swapCands(d.id,di,d.k),s=$('#sheet');el.parentNode.classList.remove('open');s.hidden=false;s.innerHTML=`<div class=box><h2>Swap ${e[1]}</h2><span class=tagm>${cap(e.primaryMuscle)} / ${PL[e.movementPattern]}</span><p class=m>Only true muscle-and-movement equivalents for your Gear. Today only: your saved routine is not changed.</p>${L.map(c=>`<button class="ghost sb sw2" data-a=doswap data-k="${d.k}" data-id=${d.id} data-to=${c.e[0]}><b>${c.e[1]}</b><span class="mb2 ${c.t=='Exact Match'?'ex':''}">${c.t} • ${cap(c.e.primaryMuscle)} / ${PL[c.e.movementPattern]}</span></button>`).join('')||'<p class=m>No equivalent available with your current Gear toggles. Enable more equipment in Gear.</p>'}<button data-a=cs2>Cancel</button></div>`},
 doswap(){S.swp=S.swp||{};const m=S.swp[d.k]=S.swp[d.k]||{},o=Object.keys(m).find(a=>m[a]==d.id)||d.id;m[o]=d.to;save();$('#sheet').hidden=true;const y=scrollY;render();scrollTo(0,y)},
 rir(){const[k,id,i]=d.l.split('|');S.logs[k]=S.logs[k]||{};const L=S.logs[k][id]=S.logs[k][id]||[];L[i]=L[i]||{};const c=[null,1,2,3,4],v=c[(c.indexOf(L[i].rir==null?null:L[i].rir)+1)%5];L[i].rir=v;save();el.textContent=v==null?'–':v>=4?'4+':v;const nd=$('#nd_'+id);if(nd)nd.textContent=nudge(id,k)},
 cpy(){const[k,id,i]=d.l.split('|'),p=prev(id,+i,k);if(!p)return;const row=el.closest('.set');[['w',p.w],['r',p.r]].forEach(([f,x])=>{const n=row.querySelector('[data-l$="|'+f+'"]');n.value=x;n.dispatchEvent(new Event('change',{bubbles:true}))})},
@@ -331,7 +397,8 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset,v=el.type=
  else if(el.id=='file'){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.p||!o.logs)throw 0;S=o;recalculateWeekFromHistory();render();alert('Imported. Week '+S.currentWeek+' restored from '+completedCount()+' completed workouts.')}catch(x){alert('Invalid backup file')}};r.readAsText(el.files[0]);el.value=''}});
 setInterval(()=>{const n=new Date();if(S.set.notif&&'Notification'in window&&Notification.permission=='granted'&&n.getHours()*60+n.getMinutes()>=990&&S.ln!=td()){S.ln=td();save();const o={body:'Time to train. Open ForgeFit.',icon:'icon.png'};navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification('ForgeFit 💪',o)).catch(()=>new Notification('ForgeFit 💪',o))}},3e4);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-if(S.plan&&S.pv!=2){const st=S.start;build();S.start=st}
+v11init();
+if(S.plan&&S.pv!=2){const st=S.start,c=S.cur;build();S.start=st;if(c!=null)S.cur=Math.min(c,S.plan.length-1);recalculateWeekFromHistory()}
 recalculateWeekFromHistory();
 kpInit();
 render();

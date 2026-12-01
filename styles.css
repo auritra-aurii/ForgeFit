@@ -126,3 +126,5 @@ body.kpo main{padding-bottom:340px}#rest{bottom:calc(58px + env(safe-area-inset-
 #sheet h3{font-size:13px;color:var(--g);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.05em}#sheet ul,#sheet ol{padding-left:20px;font-size:14px}#sheet p{font-size:14px}
 .ch{width:100%;height:auto}.ct{fill:#8E8E93;font-size:9px}.rcpt{width:100%;border-radius:12px;margin:8px 0}
 .dl{display:block;text-align:center;padding:11px;border-radius:10px;margin:8px 0;text-decoration:none;color:var(--t);border:1px solid var(--b)}
+/* v11: swap badges */
+.sw2{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:6px;width:100%}.mb2{font-size:11px;color:var(--m);font-weight:500}.mb2.ex{color:var(--u)}
